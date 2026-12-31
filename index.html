@@ -1,0 +1,2766 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"
+    />
+    <title>С Новым 2027 годом — Семейная открытка</title>
+    <meta
+      name="description"
+      content="Интерактивная новогодняя открытка на 2027 год с персональными поздравлениями для семьи, снегопадом, салютом, бенгальским огнём, предсказаниями и мелодией."
+    />
+    <meta property="og:title" content="С Новым 2027 годом — Семейная открытка" />
+    <meta
+      property="og:description"
+      content="Откройте личное новогоднее поздравление на 2027 год — внутри тёплые слова, салют, бенгальский огонь и доброе предсказание."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#2d0509" />
+
+    <!-- Google Fonts с полной поддержкой кириллицы -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Marck+Script&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg-deep: #1e0306;
+        --bg-wine: #3b070c;
+        --bg-ruby: #690e18;
+        --bg-velvet: #2b0509;
+        --cream: #fdf6ec;
+        --cream-soft: rgba(253, 246, 236, 0.84);
+        --cream-muted: rgba(253, 246, 236, 0.6);
+        --gold: #e8c47c;
+        --gold-bright: #f6dfab;
+        --gold-deep: #b88a3b;
+        --gold-line: rgba(232, 196, 124, 0.28);
+        --gold-line-strong: rgba(232, 196, 124, 0.52);
+        --ruby-accent: #a61c2b;
+        --card-surface: rgba(45, 7, 12, 0.68);
+        --card-surface-solid: rgba(39, 6, 10, 0.84);
+        --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+        --font-script: 'Marck Script', 'Cormorant Garamond', cursive, serif;
+        --font-body: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        min-height: 100%;
+        background-color: var(--bg-deep);
+        color: var(--cream);
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        position: relative;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        color: var(--cream);
+        background:
+          radial-gradient(ellipse 90% 70% at 18% 12%, rgba(132, 24, 36, 0.58) 0%, transparent 62%),
+          radial-gradient(ellipse 80% 65% at 86% 24%, rgba(232, 196, 124, 0.14) 0%, transparent 58%),
+          radial-gradient(ellipse 75% 60% at 50% 95%, rgba(105, 14, 24, 0.65) 0%, transparent 65%),
+          linear-gradient(155deg, #220306 0%, #3b070c 36%, #530b13 62%, #240407 100%);
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Деликатная бархатная текстура бумаги / карточки */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 2;
+        opacity: 0.045;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      /* Мягкая виньетка по краям для глубины */
+      body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 3;
+        background: radial-gradient(ellipse 82% 80% at 50% 50%, transparent 45%, rgba(14, 1, 3, 0.58) 100%);
+      }
+
+      /* Слои холстов: задний снег + боке, передний снег + салют + искорки + фонарики */
+      #canvasBack,
+      #canvasFront {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      #canvasBack {
+        z-index: 1;
+      }
+
+      #canvasFront {
+        z-index: 30;
+      }
+
+      /* Световая вспышка при открытии сургучной печати */
+      .flash-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(circle at 50% 50%, rgba(255, 244, 214, 0.85) 0%, rgba(232, 196, 124, 0.35) 35%, transparent 72%);
+        transition: opacity 0.8s var(--ease-out);
+      }
+
+      .flash-overlay.active {
+        opacity: 1;
+        transition: opacity 0.12s ease-out;
+      }
+
+      /* Верхняя панель: только аккуратная кнопка звука и (после открытия) кнопка салюта */
+      .top-controls {
+        position: fixed;
+        top: max(14px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .icon-btn {
+        appearance: none;
+        border: 1px solid var(--gold-line);
+        background: rgba(36, 4, 7, 0.58);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--gold-bright);
+        min-width: 44px;
+        height: 44px;
+        padding: 0 14px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-family: var(--font-body);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        transition: transform 0.18s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .icon-btn.round-only {
+        padding: 0;
+        width: 44px;
+      }
+
+      .icon-btn:hover {
+        border-color: var(--gold-line-strong);
+        background: rgba(74, 10, 17, 0.78);
+        transform: translateY(-1px);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.96);
+      }
+
+      .icon-btn:focus-visible,
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--gold-bright);
+        outline-offset: 3px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .icon-btn svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        display: block;
+      }
+
+      .icon-btn[hidden],
+      .icon-btn svg[hidden] {
+        display: none !important;
+      }
+
+      /* Активный режим бенгальского огня — курсор искрится */
+      body.sparkler-active {
+        cursor: none;
+      }
+
+      body.sparkler-active button,
+      body.sparkler-active input,
+      body.sparkler-active a {
+        cursor: pointer;
+      }
+
+      /* Индикатор активного бенгальского огня вверху слева */
+      .sparkler-banner {
+        position: fixed;
+        top: max(14px, env(safe-area-inset-top));
+        left: max(14px, env(safe-area-inset-left));
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border: 1px solid var(--gold-line-strong);
+        border-radius: 999px;
+        background: rgba(36, 4, 7, 0.74);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        font-size: 12px;
+        color: var(--gold-bright);
+        letter-spacing: 0.02em;
+        opacity: 0;
+        transform: translateY(-8px);
+        pointer-events: none;
+        transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+      }
+
+      .sparkler-banner.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .sparkler-fuse {
+        width: 52px;
+        height: 3px;
+        border-radius: 2px;
+        background: rgba(253, 246, 236, 0.16);
+        overflow: hidden;
+      }
+
+      .sparkler-fuse-fill {
+        height: 100%;
+        width: 100%;
+        transform-origin: left center;
+        background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), #fff9e6);
+      }
+
+      /* Главный контейнер */
+      .stage {
+        position: relative;
+        z-index: 10;
+        flex: 1;
+        width: 100%;
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: clamp(72px, 10vh, 96px) clamp(16px, 4vw, 40px) clamp(28px, 5vh, 48px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Экран 1: Закрытая открытка с сургучной печатью */
+      .cover-view {
+        width: 100%;
+        max-width: 620px;
+        perspective: 1400px;
+        transition: opacity 0.55s var(--ease-out), transform 0.65s var(--ease-out);
+      }
+
+      .cover-view.leaving {
+        opacity: 0;
+        transform: scale(1.04) translateY(-18px);
+        pointer-events: none;
+      }
+
+      .cover-view[hidden] {
+        display: none;
+      }
+
+      .card-tilt {
+        position: relative;
+        transform-style: preserve-3d;
+        will-change: transform;
+        transition: transform 0.25s ease-out;
+        --mx: 50%;
+        --my: 40%;
+      }
+
+      .envelope-card {
+        position: relative;
+        border-radius: 22px;
+        padding: clamp(34px, 6vw, 56px) clamp(24px, 5vw, 54px);
+        background:
+          linear-gradient(155deg, rgba(84, 14, 22, 0.72) 0%, rgba(42, 6, 11, 0.84) 55%, rgba(28, 4, 7, 0.9) 100%);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(232, 196, 124, 0.34);
+        box-shadow:
+          0 32px 80px rgba(0, 0, 0, 0.58),
+          0 10px 30px rgba(0, 0, 0, 0.34),
+          inset 0 1px 0 rgba(255, 236, 194, 0.2);
+        text-align: center;
+        overflow: hidden;
+      }
+
+      /* Мягкий световой блик, следующий за курсором */
+      .envelope-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(
+          circle 320px at var(--mx) var(--my),
+          rgba(246, 223, 171, 0.14) 0%,
+          rgba(232, 196, 124, 0.04) 42%,
+          transparent 75%
+        );
+        transition: opacity 0.3s ease;
+      }
+
+      /* Внутренняя двойная золотая рамка */
+      .card-frame {
+        position: absolute;
+        inset: 12px;
+        border: 1px solid rgba(232, 196, 124, 0.22);
+        border-radius: 13px;
+        pointer-events: none;
+      }
+
+      /* Угловые ювелирные завитки (inline SVG) */
+      .corner-ornament {
+        position: absolute;
+        width: 28px;
+        height: 28px;
+        color: rgba(232, 196, 124, 0.58);
+        pointer-events: none;
+      }
+
+      .corner-ornament.tl {
+        top: 10px;
+        left: 10px;
+      }
+      .corner-ornament.tr {
+        top: 10px;
+        right: 10px;
+        transform: scaleX(-1);
+      }
+      .corner-ornament.bl {
+        bottom: 10px;
+        left: 10px;
+        transform: scaleY(-1);
+      }
+      .corner-ornament.br {
+        bottom: 10px;
+        right: 10px;
+        transform: scale(-1, -1);
+      }
+
+      .cover-kicker {
+        position: relative;
+        z-index: 2;
+        font-family: var(--font-body);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--gold);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .cover-kicker .sep {
+        opacity: 0.55;
+      }
+
+      .cover-script {
+        position: relative;
+        z-index: 2;
+        margin-top: 22px;
+        font-family: var(--font-script);
+        font-size: clamp(2.15rem, 6.2vw, 3.35rem);
+        line-height: 1.18;
+        color: var(--gold-bright);
+        text-shadow: 0 2px 24px rgba(232, 196, 124, 0.26);
+        text-wrap: balance;
+      }
+
+      .cover-title {
+        position: relative;
+        z-index: 2;
+        margin-top: 12px;
+        font-family: var(--font-display);
+        font-size: clamp(2.1rem, 5.2vw, 3.15rem);
+        font-weight: 500;
+        line-height: 1.12;
+        letter-spacing: 0.01em;
+        color: var(--cream);
+        text-wrap: balance;
+      }
+
+      .cover-teaser {
+        position: relative;
+        z-index: 2;
+        margin: 16px auto 0;
+        max-width: 40ch;
+        font-size: clamp(0.9rem, 2.3vw, 0.98rem);
+        font-weight: 300;
+        line-height: 1.7;
+        color: var(--cream-soft);
+      }
+
+      /* Разделитель */
+      .ornament-divider {
+        position: relative;
+        z-index: 2;
+        width: 120px;
+        height: 16px;
+        margin: 26px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: var(--gold);
+      }
+
+      .ornament-divider::before,
+      .ornament-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(232, 196, 124, 0.55));
+      }
+
+      .ornament-divider::after {
+        background: linear-gradient(90deg, rgba(232, 196, 124, 0.55), transparent);
+      }
+
+      /* Интерактивная сургучная печать */
+      .seal-wrap {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        margin-top: 6px;
+      }
+
+      .wax-seal-btn {
+        position: relative;
+        appearance: none;
+        border: none;
+        background: transparent;
+        width: 112px;
+        height: 112px;
+        padding: 0;
+        cursor: pointer;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.28s var(--ease-out);
+      }
+
+      .wax-seal-btn::before {
+        content: '';
+        position: absolute;
+        inset: -12px;
+        border-radius: 50%;
+        border: 1px solid rgba(232, 196, 124, 0.32);
+        animation: sealPulse 2.8s ease-in-out infinite;
+      }
+
+      .wax-seal-btn::after {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 32% 28%, #fae5b4 0%, #e0b363 44%, #a87424 100%);
+        box-shadow:
+          0 12px 30px rgba(0, 0, 0, 0.55),
+          0 0 36px rgba(232, 196, 124, 0.36),
+          inset 0 2px 5px rgba(255, 250, 232, 0.7),
+          inset 0 -6px 12px rgba(96, 56, 10, 0.55);
+        z-index: 1;
+        transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
+      }
+
+      .wax-seal-btn:hover {
+        transform: scale(1.06);
+      }
+
+      .wax-seal-btn:hover::after {
+        box-shadow:
+          0 14px 36px rgba(0, 0, 0, 0.6),
+          0 0 48px rgba(246, 223, 171, 0.54),
+          inset 0 2px 5px rgba(255, 250, 232, 0.78),
+          inset 0 -6px 12px rgba(96, 56, 10, 0.55);
+      }
+
+      .wax-seal-btn:active {
+        transform: scale(0.95);
+      }
+
+      .seal-inner {
+        position: relative;
+        z-index: 2;
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(102, 58, 12, 0.45);
+        box-shadow: inset 0 2px 6px rgba(94, 52, 8, 0.35), 0 1px 0 rgba(255, 245, 214, 0.55);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #462304;
+        font-family: var(--font-display);
+      }
+
+      .seal-year {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .seal-sub {
+        font-family: var(--font-body);
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        margin-top: 3px;
+        opacity: 0.82;
+      }
+
+      @keyframes sealPulse {
+        0%,
+        100% {
+          transform: scale(0.98);
+          opacity: 0.42;
+        }
+        50% {
+          transform: scale(1.13);
+          opacity: 0.12;
+        }
+      }
+
+      .primary-cta {
+        appearance: none;
+        border: 1px solid rgba(246, 223, 171, 0.55);
+        background: linear-gradient(135deg, #f3d9a2 0%, #e0b465 55%, #c79540 100%);
+        color: #2b0908;
+        font-family: var(--font-body);
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        line-height: 1.3;
+        text-align: center;
+        min-height: 48px;
+        max-width: 100%;
+        padding: 13px 24px;
+        border-radius: 999px;
+        cursor: pointer;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), 0 0 24px rgba(232, 196, 124, 0.22);
+        transition: transform 0.2s var(--ease-out), box-shadow 0.22s ease, filter 0.2s ease;
+        white-space: normal;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .primary-cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.44), 0 0 32px rgba(246, 223, 171, 0.38);
+        filter: brightness(1.04);
+      }
+
+      .primary-cta:active {
+        transform: scale(0.97);
+      }
+
+      .secondary-cta {
+        appearance: none;
+        border: 1px solid var(--gold-line-strong);
+        background: rgba(232, 196, 124, 0.09);
+        color: var(--gold-bright);
+        font-family: var(--font-body);
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        line-height: 1.25;
+        text-align: center;
+        min-height: 46px;
+        max-width: 100%;
+        padding: 11px 20px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: transform 0.18s var(--ease-out), background-color 0.2s ease, border-color 0.2s ease;
+        white-space: normal;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .secondary-cta:hover {
+        background: rgba(232, 196, 124, 0.18);
+        border-color: var(--gold-bright);
+        transform: translateY(-1px);
+      }
+
+      .secondary-cta:active {
+        transform: scale(0.97);
+      }
+
+      .secondary-cta svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+
+      .cover-hint {
+        position: relative;
+        z-index: 2;
+        margin-top: 20px;
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--cream-muted);
+        letter-spacing: 0.02em;
+      }
+
+      /* Лёгкий аккуратный штрих под карточкой (без статичных пилл-капсул!) */
+      .cover-meta {
+        position: relative;
+        z-index: 2;
+        margin-top: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        font-size: 12px;
+        color: rgba(232, 196, 124, 0.78);
+        letter-spacing: 0.06em;
+      }
+
+      .cover-meta .dot {
+        opacity: 0.45;
+      }
+
+      /* =======================================================
+         ЭКРАН 2: ПОЛНОЕ ПОЗДРАВЛЕНИЕ + ИНТЕРАКТИВНЫЕ СЮРПРИЗЫ
+         ======================================================= */
+      .letter-view {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(22px, 3.6vw, 32px);
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.8s var(--ease-out), transform 0.85s var(--ease-out);
+      }
+
+      .letter-view.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .letter-view[hidden] {
+        display: none;
+      }
+
+      /* Шапка открытого письма */
+      .letter-hero {
+        text-align: center;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+
+      .letter-kicker {
+        font-size: 12px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .letter-salutation {
+        margin-top: 10px;
+        font-family: var(--font-script);
+        font-size: clamp(2.4rem, 6.4vw, 3.85rem);
+        line-height: 1.14;
+        color: var(--gold-bright);
+        text-shadow: 0 4px 28px rgba(232, 196, 124, 0.25);
+        text-wrap: balance;
+      }
+
+      .letter-headline {
+        margin-top: 8px;
+        font-family: var(--font-display);
+        font-size: clamp(1.85rem, 4.2vw, 2.75rem);
+        font-weight: 500;
+        line-height: 1.16;
+        color: var(--cream);
+        text-wrap: balance;
+      }
+
+      /* Двухколоночная адаптивная сетка на десктопе, удобный поток на смартфоне */
+      .content-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: clamp(20px, 3vw, 28px);
+        align-items: start;
+        width: 100%;
+      }
+
+      @media (min-width: 920px) {
+        .content-grid {
+          grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
+          align-items: stretch;
+        }
+      }
+
+      /* Основная карточка письма */
+      .stationery-card {
+        position: relative;
+        border-radius: 22px;
+        padding: clamp(28px, 4.8vw, 48px) clamp(22px, 4.6vw, 46px);
+        background:
+          linear-gradient(160deg, rgba(66, 10, 17, 0.72) 0%, rgba(36, 5, 9, 0.84) 100%);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(232, 196, 124, 0.3);
+        box-shadow:
+          0 28px 68px rgba(0, 0, 0, 0.5),
+          inset 0 1px 0 rgba(255, 236, 194, 0.16);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+      }
+
+      .letter-body {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        max-width: 65ch;
+      }
+
+      .letter-body p {
+        font-family: var(--font-body);
+        font-size: clamp(0.95rem, 2.2vw, 1.03rem);
+        font-weight: 300;
+        line-height: 1.82;
+        color: var(--cream-soft);
+      }
+
+      .letter-body p:first-child::first-letter {
+        font-family: var(--font-display);
+        font-size: 3.15rem;
+        font-weight: 600;
+        line-height: 0.84;
+        float: left;
+        margin: 4px 11px 0 0;
+        color: var(--gold-bright);
+      }
+
+      .letter-signature {
+        position: relative;
+        z-index: 2;
+        margin-top: 28px;
+        padding-top: 22px;
+        border-top: 1px solid rgba(232, 196, 124, 0.22);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .signature-label {
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: var(--cream-muted);
+      }
+
+      .signature-script {
+        font-family: var(--font-script);
+        font-size: clamp(1.75rem, 4vw, 2.25rem);
+        color: var(--gold-bright);
+        line-height: 1.2;
+      }
+
+      /* Пожелания в 3 лаконичные строки без пилл */
+      .wish-pillars {
+        position: relative;
+        z-index: 2;
+        margin-top: 22px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        color: var(--gold);
+      }
+
+      .wish-pillars .dot {
+        opacity: 0.45;
+      }
+
+      /* Правая колонка с интерактивами */
+      .interactive-stack {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(18px, 2.6vw, 22px);
+        min-width: 0;
+      }
+
+      .panel-card {
+        position: relative;
+        min-width: 0;
+        border-radius: 20px;
+        padding: clamp(22px, 3.6vw, 28px);
+        background: rgba(39, 6, 10, 0.72);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(232, 196, 124, 0.26);
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
+      }
+
+      .panel-title {
+        font-family: var(--font-display);
+        font-size: 1.55rem;
+        font-weight: 600;
+        color: var(--cream);
+        line-height: 1.2;
+      }
+
+      .panel-meta {
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--cream-muted);
+        letter-spacing: 0.03em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Карточка предсказания с плавной сменой */
+      .prediction-stage {
+        margin-top: 18px;
+        padding: 20px 18px;
+        min-height: 122px;
+        border-top: 1px solid rgba(232, 196, 124, 0.22);
+        border-bottom: 1px solid rgba(232, 196, 124, 0.22);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+        text-align: center;
+      }
+
+      .prediction-text {
+        font-family: var(--font-display);
+        font-size: clamp(1.22rem, 2.8vw, 1.42rem);
+        font-style: italic;
+        line-height: 1.46;
+        color: var(--gold-bright);
+        transition: opacity 0.28s ease, transform 0.34s var(--ease-out);
+      }
+
+      .prediction-text.swapping {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      .prediction-note {
+        font-size: 12px;
+        color: var(--cream-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .prediction-actions {
+        margin-top: 18px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .prediction-actions .primary-cta {
+        flex: 1 1 200px;
+        min-width: 0;
+        max-width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      /* Счётчик мгновений до / после Нового года 2027 */
+      .countdown-grid {
+        margin-top: 16px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        text-align: center;
+      }
+
+      .countdown-cell {
+        padding: 12px 6px;
+        border-top: 1px solid rgba(232, 196, 124, 0.18);
+        border-bottom: 1px solid rgba(232, 196, 124, 0.18);
+      }
+
+      .countdown-num {
+        font-family: var(--font-display);
+        font-size: clamp(1.65rem, 4vw, 2.15rem);
+        font-weight: 600;
+        line-height: 1;
+        color: var(--gold-bright);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .countdown-unit {
+        margin-top: 6px;
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--cream-muted);
+        letter-spacing: 0.04em;
+      }
+
+      /* Интерактивная панель «Огни и праздник» */
+      .spark-actions {
+        margin-top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .spark-actions .secondary-cta {
+        flex: 1 1 195px;
+        min-width: 0;
+        max-width: 100%;
+        padding: 11px 16px;
+      }
+
+      /* Поле «Загадать желание» -> запуск фонарика в небо */
+      .wish-form {
+        margin-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .wish-input {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(232, 196, 124, 0.28);
+        background: rgba(24, 3, 6, 0.62);
+        color: var(--cream);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.4;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .wish-input::placeholder {
+        color: rgba(253, 246, 236, 0.42);
+      }
+
+      .wish-input:focus {
+        border-color: var(--gold-bright);
+        background: rgba(24, 3, 6, 0.8);
+        outline: none;
+      }
+
+      .wish-feedback {
+        min-height: 18px;
+        font-size: 12px;
+        color: var(--gold-bright);
+        opacity: 0;
+        transform: translateY(4px);
+        transition: opacity 0.3s ease, transform 0.3s var(--ease-out);
+      }
+
+      .wish-feedback.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Цитата о семье, близости и родстве */
+      .family-quote-band {
+        width: 100%;
+        max-width: 780px;
+        margin: 8px auto 0;
+        padding: clamp(24px, 4vw, 34px) clamp(16px, 4vw, 32px);
+        border-top: 1px solid rgba(232, 196, 124, 0.24);
+        border-bottom: 1px solid rgba(232, 196, 124, 0.24);
+        text-align: center;
+      }
+
+      .family-quote-text {
+        font-family: var(--font-display);
+        font-size: clamp(1.32rem, 3.1vw, 1.72rem);
+        font-style: italic;
+        font-weight: 400;
+        line-height: 1.48;
+        color: var(--gold-bright);
+        text-wrap: balance;
+      }
+
+      .family-quote-caption {
+        display: block;
+        margin-top: 12px;
+        font-size: 12px;
+        font-style: normal;
+        letter-spacing: 0.08em;
+        color: var(--cream-muted);
+      }
+
+      /* Кнопка свернуть обратно к конверту (аккуратная текстовая) */
+      .replay-wrap {
+        margin-top: 4px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .text-link-btn {
+        appearance: none;
+        background: none;
+        border: none;
+        color: var(--cream-muted);
+        font-family: var(--font-body);
+        font-size: 12px;
+        letter-spacing: 0.05em;
+        padding: 12px 16px;
+        min-height: 44px;
+        cursor: pointer;
+        border-bottom: 1px solid transparent;
+        transition: color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .text-link-btn:hover {
+        color: var(--gold-bright);
+        border-bottom-color: rgba(232, 196, 124, 0.4);
+      }
+
+      /* Футер */
+      footer {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        text-align: center;
+        padding: 20px 16px max(24px, env(safe-area-inset-bottom));
+        font-size: 12px;
+        font-weight: 300;
+        letter-spacing: 0.05em;
+        color: rgba(253, 246, 236, 0.48);
+      }
+
+      /* Появление строк внутри письма с мягким каскадом */
+      .letter-view.visible .stagger {
+        animation: fadeUp 0.72s var(--ease-out) both;
+      }
+      .letter-view.visible .stagger-1 {
+        animation-delay: 0.06s;
+      }
+      .letter-view.visible .stagger-2 {
+        animation-delay: 0.16s;
+      }
+      .letter-view.visible .stagger-3 {
+        animation-delay: 0.26s;
+      }
+      .letter-view.visible .stagger-4 {
+        animation-delay: 0.36s;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+        .card-tilt {
+          transform: none !important;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .icon-btn .btn-label {
+          display: none;
+        }
+        .icon-btn {
+          padding: 0;
+          width: 44px;
+        }
+        .sparkler-banner {
+          max-width: calc(100vw - 126px);
+          padding: 9px 12px;
+          font-size: 11px;
+          gap: 8px;
+        }
+        .sparkler-banner span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .sparkler-fuse {
+          width: 34px;
+          flex-shrink: 0;
+        }
+        .countdown-grid {
+          gap: 6px;
+        }
+        .envelope-card {
+          padding: 32px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Фоновый холст: тёплое золотистое боке и дальний снег -->
+    <canvas id="canvasBack" aria-hidden="true"></canvas>
+
+    <!-- Передний холст: ближний снег, шлейф искорок, салют, конфетти, бенгальский огонь, фонарики желаний -->
+    <canvas id="canvasFront" aria-hidden="true"></canvas>
+
+    <!-- Короткая тёплая вспышка при открытии открытки -->
+    <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
+
+    <!-- Индикатор активного бенгальского огня -->
+    <div id="sparklerBanner" class="sparkler-banner" aria-live="polite">
+      <span>Бенгальский огонь горит</span>
+      <div class="sparkler-fuse" aria-hidden="true">
+        <div id="sparklerFuseFill" class="sparkler-fuse-fill"></div>
+      </div>
+    </div>
+
+    <!-- Минималистичные верхние кнопки (только звук и салют после открытия) -->
+    <div class="top-controls">
+      <button
+        id="topFireworkBtn"
+        class="icon-btn"
+        type="button"
+        hidden
+        aria-label="Запустить салют"
+        title="Запустить салют"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+        </svg>
+        <span class="btn-label">Салют</span>
+      </button>
+
+      <button
+        id="soundToggleBtn"
+        class="icon-btn round-only"
+        type="button"
+        aria-label="Выключить звук"
+        aria-pressed="true"
+        title="Включить или выключить звук"
+      >
+        <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="display: none" hidden aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+      </button>
+    </div>
+
+    <main class="stage">
+      <!-- ================= ЭКРАН 1: ЗАКРЫТАЯ ОТКРЫТКА ================= -->
+      <section id="coverView" class="cover-view" aria-label="Новогодняя открытка 2027">
+        <div id="cardTilt" class="card-tilt">
+          <div class="envelope-card">
+            <div class="card-frame" aria-hidden="true"></div>
+
+            <!-- Угловые ювелирные элементы -->
+            <svg class="corner-ornament tl" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <path d="M2 24V8C2 4.686 4.686 2 8 2h16" />
+              <path d="M6 16V10c0-2.2 1.8-4 4-4h6" opacity="0.65" />
+              <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+            </svg>
+            <svg class="corner-ornament tr" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <path d="M2 24V8C2 4.686 4.686 2 8 2h16" />
+              <path d="M6 16V10c0-2.2 1.8-4 4-4h6" opacity="0.65" />
+              <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+            </svg>
+            <svg class="corner-ornament bl" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <path d="M2 24V8C2 4.686 4.686 2 8 2h16" />
+              <path d="M6 16V10c0-2.2 1.8-4 4-4h6" opacity="0.65" />
+              <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+            </svg>
+            <svg class="corner-ornament br" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <path d="M2 24V8C2 4.686 4.686 2 8 2h16" />
+              <path d="M6 16V10c0-2.2 1.8-4 4-4h6" opacity="0.65" />
+              <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+            </svg>
+
+            <div class="cover-kicker">
+              <span>Личная открытка</span>
+              <span class="sep" aria-hidden="true">·</span>
+              <span>2027</span>
+            </div>
+
+            <div id="coverRecipient" class="cover-script">Для моей семьи</div>
+            <h1 id="coverTitle" class="cover-title">С наступающим Новым годом</h1>
+            <p id="coverTeaser" class="cover-teaser">
+              Я собрал здесь самые тёплые слова, немного зимнего волшебства и сюрприз на 2027 год.
+            </p>
+
+            <div class="ornament-divider" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 0l2.1 5.9L16 8l-5.9 2.1L8 16l-2.1-5.9L0 8l5.9-2.1z" />
+              </svg>
+            </div>
+
+            <div class="seal-wrap">
+              <button
+                id="waxSealBtn"
+                class="wax-seal-btn"
+                type="button"
+                aria-label="Открыть новогоднее поздравление"
+              >
+                <span class="seal-inner">
+                  <span class="seal-year">2027</span>
+                  <span class="seal-sub">Открыть</span>
+                </span>
+              </button>
+
+              <button id="openCardBtn" class="primary-cta" type="button">
+                Открыть новогоднее поздравление
+              </button>
+            </div>
+
+            <div class="cover-meta" aria-hidden="true">
+              <span>Тепло семьи</span>
+              <span class="dot">·</span>
+              <span>С любовью</span>
+              <span class="dot">·</span>
+              <span>Новогоднее чудо</span>
+            </div>
+
+            <p class="cover-hint">Проведите пальцем или мышью по экрану — оставьте золотой след</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ЭКРАН 2: ПОЛНОЕ ПОЗДРАВЛЕНИЕ ================= -->
+      <section id="letterView" class="letter-view" hidden aria-label="Поздравление с Новым 2027 годом">
+        <header class="letter-hero stagger stagger-1">
+          <div class="letter-kicker">Новый год · 2027</div>
+          <h1 id="letterSalutation" class="letter-salutation">С Новым годом, родные</h1>
+          <p id="letterHeadline" class="letter-headline">Пусть этот год будет светлым и щедрым</p>
+        </header>
+
+        <div class="content-grid">
+          <!-- Левая колонка: персональное письмо -->
+          <article class="stationery-card stagger stagger-2">
+            <div class="card-frame" aria-hidden="true"></div>
+            <svg class="corner-ornament tl" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <path d="M2 24V8C2 4.686 4.686 2 8 2h16" />
+              <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+            </svg>
+            <svg class="corner-ornament tr" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <path d="M2 24V8C2 4.686 4.686 2 8 2h16" />
+              <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+            </svg>
+            <svg class="corner-ornament bl" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <path d="M2 24V8C2 4.686 4.686 2 8 2h16" />
+              <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+            </svg>
+            <svg class="corner-ornament br" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <path d="M2 24V8C2 4.686 4.686 2 8 2h16" />
+              <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+            </svg>
+
+            <div id="letterBody" class="letter-body"></div>
+
+            <div>
+              <div id="wishPillars" class="wish-pillars"></div>
+
+              <div class="letter-signature">
+                <span class="signature-label">С теплом и благодарностью</span>
+                <span id="letterSignature" class="signature-script">Всегда рядом с любовью</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Правая колонка: предсказание, счётчик, бенгальский огонь и желание -->
+          <div class="interactive-stack">
+            <!-- Блок 1: Аят-напутствие из Корана на 2027 год -->
+            <section class="panel-card stagger stagger-2" aria-label="Аят-напутствие на 2027 год">
+              <h2 class="panel-title">Аят-напутствие на 2027 год</h2>
+              <p class="panel-meta">Строки из Корана о переменах, терпении и успехе</p>
+
+              <div class="prediction-stage" aria-live="polite">
+                <p id="predictionText" class="prediction-text">
+                  Нажмите кнопку ниже, чтобы открыть строку-напутствие на новый год.
+                </p>
+                <span id="predictionSource" class="prediction-note"></span>
+              </div>
+
+              <div class="prediction-actions">
+                <button id="predictionBtn" class="primary-cta" type="button">
+                  Открыть аят-напутствие
+                </button>
+              </div>
+            </section>
+
+            <!-- Блок 2: Живой момент 2027 + бенгальский огонь и салют -->
+            <section class="panel-card stagger stagger-3" aria-label="Праздничные огни и отсчёт">
+              <h2 id="countdownTitle" class="panel-title">До Нового 2027 года</h2>
+              <p id="countdownSubtitle" class="panel-meta">Каждая секунда ближе к празднику</p>
+
+              <div class="countdown-grid" role="timer" aria-live="off">
+                <div class="countdown-cell">
+                  <div id="cdDays" class="countdown-num">00</div>
+                  <div class="countdown-unit">дней</div>
+                </div>
+                <div class="countdown-cell">
+                  <div id="cdHours" class="countdown-num">00</div>
+                  <div class="countdown-unit">часов</div>
+                </div>
+                <div class="countdown-cell">
+                  <div id="cdMinutes" class="countdown-num">00</div>
+                  <div class="countdown-unit">минут</div>
+                </div>
+                <div class="countdown-cell">
+                  <div id="cdSeconds" class="countdown-num">00</div>
+                  <div class="countdown-unit">секунд</div>
+                </div>
+              </div>
+
+              <div class="spark-actions">
+                <button id="sparklerBtn" class="secondary-cta" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 19L15 9" />
+                    <path d="M15 4v3M20 9h-3M18.5 5.5l-2 2M15 11v2" />
+                    <circle cx="15" cy="9" r="1.2" fill="currentColor" />
+                  </svg>
+                  <span id="sparklerBtnLabel">Бенгальский огонь</span>
+                </button>
+                <button id="saluteBtn" class="secondary-cta" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4" />
+                  </svg>
+                  Запустить салют
+                </button>
+              </div>
+            </section>
+
+            <!-- Блок 3: Пожелание / дуа Аллаху на 2027 год -->
+            <section class="panel-card stagger stagger-4" aria-label="Дуа и пожелание на 2027 год">
+              <h2 class="panel-title">Пожелание Аллаху на 2027 год</h2>
+              <p class="panel-meta">Напишите своё искреннее дуа — оно тихо поднимется в небо золотым фонариком</p>
+
+              <form id="wishForm" class="wish-form" autocomplete="off">
+                <input
+                  id="wishInput"
+                  class="wish-input"
+                  type="text"
+                  maxlength="120"
+                  placeholder="О чём вы хотите попросить Аллаха в 2027 году..."
+                  aria-label="Текст пожелания и дуа на 2027 год"
+                />
+                <button id="wishSendBtn" class="secondary-cta" type="submit">
+                  Отправить дуа к небу
+                </button>
+                <div id="wishFeedback" class="wish-feedback" aria-live="polite"></div>
+              </form>
+            </section>
+          </div>
+        </div>
+
+        <!-- Тихая цитата о семье, близости и родстве -->
+        <blockquote class="family-quote-band stagger stagger-4">
+          <p id="familyQuoteText" class="family-quote-text"></p>
+          <cite id="familyQuoteCaption" class="family-quote-caption"></cite>
+        </blockquote>
+
+        <div class="replay-wrap stagger stagger-4">
+          <button id="closeCardBtn" class="text-link-btn" type="button">
+            Свернуть открытку и открыть снова
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer>Сделано с любовью для моей семьи · Новый год 2027</footer>
+
+    <script>
+      /* =====================================================================
+         1. ТЕКСТ ПОЗДРАВЛЕНИЯ (РЕДАКТИРУЙТЕ ЗДЕСЬ ПРИ ЖЕЛАНИИ)
+         ---------------------------------------------------------------------
+         Одна тёплая открытка, которую можно отправить каждому лично в
+         WhatsApp или Telegram — без деления на разные ссылки.
+         ===================================================================== */
+      const GREETING = {
+        coverRecipient: 'Для самых родных',
+        coverTitle: 'С Новым 2027 годом',
+        coverTeaser:
+          'Эта открытка для тех, кто дорог сердцу. Нажмите, чтобы открыть поздравление, тёплое напутствие и новогодние огни.',
+        salutation: 'С Новым годом, родные',
+        headline: 'Пусть 2027 год принесёт успех, мир и много встреч',
+        paragraphs: [
+          'Родные, пусть наступающий 2027 год станет для каждого из нас по-настоящему успешным и счастливым. Пусть все старые обиды и переживания останутся в прошлом, а новый год принесёт только радость, успех и светлые перемены — чтобы мы всегда поддерживали друг друга и умели радоваться даже самым простым мелочам.',
+          'Пусть в каждом нашем доме будет тепло и светло, а новости приходят только хорошие. Пусть заветные мечты тихо и уверенно находят дорогу к реальности — и самое главное, пусть в 2027 году мы почаще собираемся вместе за одним большим столом!',
+          'Пусть у каждого из нас будет больше поводов улыбаться, гордиться друг другом, обниматься без повода и беречь ту самую близость, которая делает нас одной семьёй.'
+        ],
+        pillars: ['Успеха и бараката', 'Прощения и мира', 'Частых встреч вместе'],
+        signature: 'С теплом и любовью к каждому из вас',
+        familyQuote:
+          'У каждого свой дом, свои заботы и свой путь, но настоящая сила семьи — в том, чтобы не отдаляться, прощать мелочи и чаще находить время друг для друга.',
+        familyQuoteCaption: 'О семье, близости и родстве'
+      };
+
+      // Подборка аятов из Корана о переменах в жизни, успехе, терпении, облегчении и благе (38 аятов)
+      const QURAN_AYAHS = [
+        {
+          text: 'Воистину, за каждой тягостью наступает облегчение. Воистину, за каждой тягостью наступает облегчение.',
+          source: 'Сура «Аш-Шарх» (94:5–6)'
+        },
+        {
+          text: 'Посему, как только освободишься от дел, усердствуй и устремись к своему Господу.',
+          source: 'Сура «Аш-Шарх» (94:7–8)'
+        },
+        {
+          text: 'Воистину, Аллах не меняет положения людей, пока они не изменят самих себя.',
+          source: 'Сура «Ар-Ра‘д» (13:11)'
+        },
+        {
+          text: 'Тому, кто боится Аллаха, Он создаёт выход из положения.',
+          source: 'Сура «Ат-Талак» (65:2)'
+        },
+        {
+          text: 'Он наделяет его уделом оттуда, откуда он даже не предполагает. Тому, кто уповает на Аллаха, достаточно Его.',
+          source: 'Сура «Ат-Талак» (65:3)'
+        },
+        {
+          text: 'Тому, кто боится Аллаха, Он облегчает его дело.',
+          source: 'Сура «Ат-Талак» (65:4)'
+        },
+        {
+          text: 'Аллах непременно создаст после тягости облегчение.',
+          source: 'Сура «Ат-Талак» (65:7)'
+        },
+        {
+          text: 'Воистину, будущее для тебя лучше, чем настоящее.',
+          source: 'Сура «Ад-Духа» (93:4)'
+        },
+        {
+          text: 'Господь твой непременно одарит тебя, и ты останешься доволен.',
+          source: 'Сура «Ад-Духа» (93:5)'
+        },
+        {
+          text: 'Аллах не возлагает на душу сверх её возможностей.',
+          source: 'Сура «Аль-Бакара» (2:286)'
+        },
+        {
+          text: 'Поминайте Меня, и Я буду помнить о вас. Благодарите Меня и не будьте неблагодарны.',
+          source: 'Сура «Аль-Бакара» (2:152)'
+        },
+        {
+          text: 'Обращайтесь за помощью к терпению и молитве. Воистину, Аллах — с терпеливыми.',
+          source: 'Сура «Аль-Бакара» (2:153)'
+        },
+        {
+          text: 'Быть может, вам неприятно то, что является благом для вас. Аллах знает, а вы не знаете.',
+          source: 'Сура «Аль-Бакара» (2:216)'
+        },
+        {
+          text: 'Я близок и отвечаю на зов молящегося, когда он взывает ко Мне.',
+          source: 'Сура «Аль-Бакара» (2:186)'
+        },
+        {
+          text: 'Если вы будете благодарны, то Я непременно увеличу вам милость.',
+          source: 'Сура «Ибрахим» (14:7)'
+        },
+        {
+          text: 'Когда же ты примешь решение, уповай на Аллаха. Воистину, Аллах любит уповающих.',
+          source: 'Сура «Аль ‘Имран» (3:159)'
+        },
+        {
+          text: 'Не слабейте и не печальтесь, в то время как вы будете на высоте, если вы веруете.',
+          source: 'Сура «Аль ‘Имран» (3:139)'
+        },
+        {
+          text: 'Достаточно нам Аллаха, и какой прекрасный Он Покровитель!',
+          source: 'Сура «Аль ‘Имран» (3:173)'
+        },
+        {
+          text: 'Я лишь желаю исправить всё, что в моих силах. А мой успех — только от Аллаха.',
+          source: 'Сура «Худ» (11:88)'
+        },
+        {
+          text: 'Господь мой! Раскрой для меня мою грудь и облегчи мне моё дело.',
+          source: 'Сура «Та Ха» (20:25–26)'
+        },
+        {
+          text: 'Господь мой! Воистину, я нуждаюсь в любом благе, которое Ты ниспошлёшь мне.',
+          source: 'Сура «Аль-Касас» (28:24)'
+        },
+        {
+          text: 'Твори добро, подобно тому, как Аллах сотворил добро для тебя.',
+          source: 'Сура «Аль-Касас» (28:77)'
+        },
+        {
+          text: 'Не отчаивайтесь в милости Аллаха. Воистину, Аллах прощает все грехи.',
+          source: 'Сура «Аз-Зумар» (39:53)'
+        },
+        {
+          text: 'Взывайте ко Мне, и Я отвечу вам.',
+          source: 'Сура «Гафир» (40:60)'
+        },
+        {
+          text: 'Кто простит и установит мир, того награда ждёт у Аллаха.',
+          source: 'Сура «Аш-Шура» (42:40)'
+        },
+        {
+          text: 'Оттолкни зло тем, что лучше, и тогда тот, с кем ты враждовал, станет словно близкий друг.',
+          source: 'Сура «Фуссылат» (41:34)'
+        },
+        {
+          text: 'Разве не поминанием Аллаха утешаются сердца?',
+          source: 'Сура «Ар-Ра‘д» (13:28)'
+        },
+        {
+          text: 'Не теряйте надежды на милость Аллаха.',
+          source: 'Сура «Юсуф» (12:87)'
+        },
+        {
+          text: 'Того, кто совершает праведные поступки, Мы непременно одарим прекрасной жизнью.',
+          source: 'Сура «Ан-Нахль» (16:97)'
+        },
+        {
+          text: 'Господь наш! Даруй нам от Себя милость и устрой наше дело наилучшим образом.',
+          source: 'Сура «Аль-Кахф» (18:10)'
+        },
+        {
+          text: 'Господь наш! Даруй нам отраду глаз в наших супругах и потомках и сделай нас примером для богобоязненных.',
+          source: 'Сура «Аль-Фуркан» (25:74)'
+        },
+        {
+          text: 'Он установил между вами любовь и милосердие. Воистину, в этом — знамения для людей размышляющих.',
+          source: 'Сура «Ар-Рум» (30:21)'
+        },
+        {
+          text: 'Человек получит только то, к чему он стремился.',
+          source: 'Сура «Ан-Наджм» (53:39)'
+        },
+        {
+          text: 'Воздают ли за добро иначе, чем добром?',
+          source: 'Сура «Ар-Рахман» (55:60)'
+        },
+        {
+          text: 'Он с вами, где бы вы ни были.',
+          source: 'Сура «Аль-Хадид» (57:4)'
+        },
+        {
+          text: 'Сердце того, кто уверовал в Аллаха, Он наставляет на прямой путь.',
+          source: 'Сура «Ат-Тагабун» (64:11)'
+        },
+        {
+          text: 'Господь мой! Помилуй их, ведь они растили меня, когда я был маленьким.',
+          source: 'Сура «Аль-Исра» (17:24)'
+        },
+        {
+          text: 'Не печалься, ибо Аллах — с нами.',
+          source: 'Сура «Ат-Тауба» (9:40)'
+        }
+      ];
+
+      /* =====================================================================
+         2. ЗАПОЛНЕНИЕ ОТКРЫТКИ ТЕКСТОМ
+         ===================================================================== */
+      const currentGreeting = GREETING;
+
+      document.getElementById('coverRecipient').textContent = currentGreeting.coverRecipient;
+      document.getElementById('coverTitle').textContent = currentGreeting.coverTitle;
+      document.getElementById('coverTeaser').textContent = currentGreeting.coverTeaser;
+      document.getElementById('letterSalutation').textContent = currentGreeting.salutation;
+      document.getElementById('letterHeadline').textContent = currentGreeting.headline;
+      document.getElementById('letterSignature').textContent = currentGreeting.signature;
+      document.getElementById('familyQuoteText').textContent = `«${currentGreeting.familyQuote}»`;
+      document.getElementById('familyQuoteCaption').textContent =
+        currentGreeting.familyQuoteCaption || 'О семье и родстве';
+      document.title = `${currentGreeting.coverRecipient} · С Новым 2027 годом`;
+
+      const letterBodyEl = document.getElementById('letterBody');
+      currentGreeting.paragraphs.forEach((text) => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        letterBodyEl.appendChild(p);
+      });
+
+      const wishPillarsEl = document.getElementById('wishPillars');
+      currentGreeting.pillars.forEach((item, idx) => {
+        const span = document.createElement('span');
+        span.textContent = item;
+        wishPillarsEl.appendChild(span);
+        if (idx < currentGreeting.pillars.length - 1) {
+          const dot = document.createElement('span');
+          dot.className = 'dot';
+          dot.setAttribute('aria-hidden', 'true');
+          dot.textContent = '·';
+          wishPillarsEl.appendChild(dot);
+        }
+      });
+
+      /* =====================================================================
+         3. WEB AUDIO API: НЕЖНАЯ НОВОГОДНЯЯ МЕЛОДИЯ-ПЕРЕЗВОН И ПОТРЕСКИВАНИЕ
+         ===================================================================== */
+      const SoundEngine = (() => {
+        let ctx = null;
+        let masterGain = null;
+        let enabled = true;
+        let crackleInterval = null;
+
+        function ensureContext() {
+          if (!enabled) return null;
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+            masterGain = ctx.createGain();
+            masterGain.gain.value = 0.42;
+
+            // Мягкий lowpass фильтр, чтобы звон колокольчиков был бархатным
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 3400;
+            filter.Q.value = 0.7;
+
+            masterGain.connect(filter);
+            filter.connect(ctx.destination);
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        // Нота музыкальной шкатулки / челесты с обертонами колокольчика
+        function playChime(freq, delay = 0, duration = 1.6, volume = 0.2) {
+          const ac = ensureContext();
+          if (!ac || !masterGain) return;
+          const now = ac.currentTime + delay;
+
+          const partials = [
+            { mult: 1, amp: 1.0, dec: duration },
+            { mult: 2.0, amp: 0.34, dec: duration * 0.62 },
+            { mult: 3.01, amp: 0.14, dec: duration * 0.4 }
+          ];
+
+          partials.forEach((p) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq * p.mult, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(volume * p.amp, now + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + p.dec);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + p.dec + 0.06);
+          });
+        }
+
+        // Тёплая праздничная мелодия-перезвон (полностью синтезированная)
+        function playOpeningMelody() {
+          if (!enabled) return;
+          const notes = [
+            // [частота Гц, задержка сек, длительность, громкость]
+            [523.25, 0.0, 1.8, 0.18], // C5
+            [659.25, 0.14, 1.8, 0.16], // E5
+            [783.99, 0.28, 2.0, 0.18], // G5
+            [1046.5, 0.44, 2.4, 0.2], // C6
+            [987.77, 0.88, 1.5, 0.14], // B5
+            [783.99, 1.12, 1.6, 0.15], // G5
+            [880.0, 1.4, 1.9, 0.16], // A5
+            [783.99, 1.72, 1.6, 0.14], // G5
+            [659.25, 2.0, 1.8, 0.15], // E5
+            [587.33, 2.34, 1.9, 0.15], // D5
+            [659.25, 2.66, 2.1, 0.16], // E5
+            [783.99, 2.98, 2.3, 0.17], // G5
+            [1046.5, 3.38, 2.9, 0.2], // C6
+            // Тихий финальный аккорд-сияние
+            [523.25, 3.38, 3.0, 0.1],
+            [659.25, 3.44, 2.9, 0.09],
+            [1318.5, 3.55, 2.8, 0.08]
+          ];
+          notes.forEach(([f, d, dur, v]) => playChime(f, d, dur, v));
+        }
+
+        function playCardFlip() {
+          playChime(783.99, 0, 0.9, 0.11);
+          playChime(1046.5, 0.08, 1.2, 0.12);
+        }
+
+        function playWishLaunch() {
+          playChime(587.33, 0, 1.1, 0.1);
+          playChime(880.0, 0.14, 1.3, 0.11);
+          playChime(1174.66, 0.28, 1.8, 0.12);
+        }
+
+        function playFireworkPop() {
+          const ac = ensureContext();
+          if (!ac || !masterGain) return;
+          const now = ac.currentTime;
+          // Короткий мягкий воздушный хлопок
+          const bufferSize = Math.floor(ac.sampleRate * 0.12);
+          const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2.2);
+          }
+          const src = ac.createBufferSource();
+          src.buffer = buffer;
+          const bp = ac.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 900 + Math.random() * 600;
+          bp.Q.value = 0.9;
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.08, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(masterGain);
+          src.start(now);
+        }
+
+        function startCrackle() {
+          stopCrackle();
+          if (!enabled) return;
+          crackleInterval = window.setInterval(() => {
+            if (!enabled) return;
+            const ac = ensureContext();
+            if (!ac || !masterGain) return;
+            const now = ac.currentTime;
+            const len = Math.floor(ac.sampleRate * 0.026);
+            const buf = ac.createBuffer(1, len, ac.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            }
+            const src = ac.createBufferSource();
+            src.buffer = buf;
+            const hp = ac.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = 2600 + Math.random() * 2200;
+            const g = ac.createGain();
+            g.gain.setValueAtTime(0.025 + Math.random() * 0.03, now);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+            src.connect(hp);
+            hp.connect(g);
+            g.connect(masterGain);
+            src.start(now);
+          }, 95);
+        }
+
+        function stopCrackle() {
+          if (crackleInterval !== null) {
+            clearInterval(crackleInterval);
+            crackleInterval = null;
+          }
+        }
+
+        function setEnabled(val) {
+          enabled = val;
+          if (!val) stopCrackle();
+        }
+
+        return {
+          isEnabled: () => enabled,
+          setEnabled,
+          playOpeningMelody,
+          playCardFlip,
+          playWishLaunch,
+          playFireworkPop,
+          startCrackle,
+          stopCrackle,
+          unlock: ensureContext
+        };
+      })();
+
+      /* =====================================================================
+         4. CANVAS-ДВИЖОК: БОКЕ, МНОГОСЛОЙНЫЙ СНЕГ, ШЛЕЙФ, САЛЮТ, КОНФЕТТИ,
+            БЕНГАЛЬСКИЙ ОГОНЬ И ФОНАРИКИ ЖЕЛАНИЙ
+         ===================================================================== */
+      const backCanvas = document.getElementById('canvasBack');
+      const frontCanvas = document.getElementById('canvasFront');
+      const bCtx = backCanvas.getContext('2d');
+      const fCtx = frontCanvas.getContext('2d');
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Позиция указателя для параллакса, шлейфа и бенгальского огня
+      const pointer = {
+        x: width / 2,
+        y: height / 2,
+        active: false,
+        nx: 0,
+        ny: 0
+      };
+
+      // Списки частиц
+      const bokehOrbs = [];
+      const backSnow = [];
+      const frontSnow = [];
+      const trailSparks = [];
+      const fireworks = [];
+      const confetti = [];
+      const lanterns = [];
+      const twinkleStars = [];
+
+      // Состояние бенгальского огня
+      const sparkler = {
+        active: false,
+        x: width / 2,
+        y: height * 0.45,
+        endsAt: 0,
+        duration: 13000
+      };
+
+      function resizeCanvases() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        [backCanvas, frontCanvas].forEach((c) => {
+          c.width = Math.floor(width * dpr);
+          c.height = Math.floor(height * dpr);
+          c.style.width = width + 'px';
+          c.style.height = height + 'px';
+        });
+
+        bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initAtmosphere() {
+        resizeCanvases();
+        bokehOrbs.length = 0;
+        backSnow.length = 0;
+        frontSnow.length = 0;
+        twinkleStars.length = 0;
+
+        const isMobile = width < 640;
+
+        // Тёплые размытые огни боке на заднем плане
+        const orbCount = isMobile ? 10 : 16;
+        for (let i = 0; i < orbCount; i++) {
+          const isGold = Math.random() > 0.28;
+          bokehOrbs.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 45 + Math.random() * (isMobile ? 90 : 150),
+            vx: (Math.random() - 0.5) * 9,
+            vy: (Math.random() - 0.5) * 6,
+            phase: Math.random() * Math.PI * 2,
+            alpha: isGold ? 0.055 + Math.random() * 0.07 : 0.06 + Math.random() * 0.05,
+            color: isGold ? '232, 196, 124' : '196, 62, 74'
+          });
+        }
+
+        // Тихие мерцающие звёздочки в верхней части неба
+        const starCount = isMobile ? 18 : 30;
+        for (let i = 0; i < starCount; i++) {
+          twinkleStars.push({
+            x: Math.random() * width,
+            y: Math.random() * height * 0.72,
+            r: 1.2 + Math.random() * 2.2,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.7 + Math.random() * 1.4
+          });
+        }
+
+        // Дальний и средний слой снега (позади карточки)
+        const backCount = isMobile ? 42 : 78;
+        for (let i = 0; i < backCount; i++) {
+          backSnow.push(createSnowflake(false));
+        }
+
+        // Ближний слой мягких снежинок (поверх карточки — эффект глубины)
+        const frontCount = isMobile ? 16 : 28;
+        for (let i = 0; i < frontCount; i++) {
+          frontSnow.push(createSnowflake(true));
+        }
+      }
+
+      function createSnowflake(isNear) {
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: isNear ? 2.4 + Math.random() * 2.8 : 0.9 + Math.random() * 1.9,
+          vy: isNear ? 26 + Math.random() * 28 : 12 + Math.random() * 22,
+          sway: Math.random() * Math.PI * 2,
+          swaySpeed: 0.6 + Math.random() * 1.1,
+          swayAmp: isNear ? 18 + Math.random() * 16 : 8 + Math.random() * 14,
+          alpha: isNear ? 0.38 + Math.random() * 0.36 : 0.25 + Math.random() * 0.45,
+          isGold: Math.random() > 0.86
+        };
+      }
+
+      // Добавление искорки в шлейф за пальцем/курсором
+      function spawnTrailSpark(x, y, burst = false) {
+        if (trailSparks.length > 260) return;
+        const count = burst ? 3 : 1;
+        for (let i = 0; i < count; i++) {
+          const isStar = Math.random() > 0.62;
+          const angle = Math.random() * Math.PI * 2;
+          const speed = burst ? 30 + Math.random() * 65 : 8 + Math.random() * 24;
+          trailSparks.push({
+            x: x + (Math.random() - 0.5) * 8,
+            y: y + (Math.random() - 0.5) * 8,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (burst ? 18 : 6),
+            life: 0,
+            maxLife: 0.48 + Math.random() * 0.45,
+            size: isStar ? 2.4 + Math.random() * 2.8 : 1.4 + Math.random() * 1.8,
+            isStar,
+            color:
+              Math.random() > 0.35
+                ? '246, 223, 171' // шампань-золото
+                : '255, 250, 240' // тёплый белый
+          });
+        }
+      }
+
+      // Искры горящего бенгальского огня
+      function emitSparkler(x, y, dt) {
+        const rate = dt * 190;
+        const count = Math.min(8, Math.max(2, Math.round(rate)));
+        for (let i = 0; i < count; i++) {
+          if (trailSparks.length > 360) break;
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 60 + Math.random() * 230;
+          trailSparks.push({
+            x: x + (Math.random() - 0.5) * 4,
+            y: y + (Math.random() - 0.5) * 4,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 35,
+            life: 0,
+            maxLife: 0.22 + Math.random() * 0.36,
+            size: 1.5 + Math.random() * 2.3,
+            isStar: Math.random() > 0.55,
+            gravity: 240,
+            isLine: Math.random() > 0.35,
+            color:
+              Math.random() > 0.42
+                ? '255, 232, 168'
+                : Math.random() > 0.4
+                ? '255, 255, 245'
+                : '232, 174, 88'
+          });
+        }
+      }
+
+      // Праздничный салют в заданной точке
+      function launchFirework(x, y, count = 48, playSound = true) {
+        if (playSound) SoundEngine.playFireworkPop();
+        const palettes = [
+          ['246, 223, 171', '232, 196, 124', '255, 248, 226'],
+          ['232, 196, 124', '214, 72, 86', '253, 246, 236'],
+          ['255, 236, 184', '230, 146, 108', '255, 252, 242']
+        ];
+        const pal = palettes[Math.floor(Math.random() * palettes.length)];
+
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+          const speed = 65 + Math.random() * 210;
+          fireworks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0,
+            maxLife: 0.9 + Math.random() * 0.75,
+            size: 1.8 + Math.random() * 2.4,
+            color: pal[i % pal.length],
+            trail: []
+          });
+        }
+      }
+
+      // Золотое и рубиновое конфетти (3D-эффект вращения)
+      function launchConfetti(amount = 80, originX = width / 2, originY = height * 0.42) {
+        const colors = [
+          '#f6dfab',
+          '#e8c47c',
+          '#c9973e',
+          '#fdf6ec',
+          '#b91d2f',
+          '#8a1321',
+          '#d87a82'
+        ];
+        for (let i = 0; i < amount; i++) {
+          if (confetti.length > 260) break;
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+          const speed = 160 + Math.random() * 420;
+          confetti.push({
+            x: originX + (Math.random() - 0.5) * 40,
+            y: originY + (Math.random() - 0.5) * 20,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 60,
+            w: 6 + Math.random() * 7,
+            h: 4 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 11,
+            flip: Math.random() * Math.PI * 2,
+            vFlip: 4 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 0,
+            maxLife: 3.4 + Math.random() * 2.0
+          });
+        }
+      }
+
+      // Праздничная серия залпов
+      function grandSalute() {
+        launchConfetti(width < 640 ? 64 : 105, width * 0.5, height * 0.48);
+        launchFirework(width * 0.5, height * 0.34, 54, true);
+        setTimeout(() => launchFirework(width * 0.24, height * 0.28, 38, true), 260);
+        setTimeout(() => launchFirework(width * 0.76, height * 0.26, 38, true), 480);
+        setTimeout(() => {
+          launchFirework(width * 0.36, height * 0.22, 34, true);
+          launchConfetti(width < 640 ? 32 : 52, width * 0.32, height * 0.32);
+        }, 820);
+        setTimeout(() => {
+          launchFirework(width * 0.66, height * 0.24, 34, true);
+          launchConfetti(width < 640 ? 32 : 52, width * 0.68, height * 0.32);
+        }, 1080);
+      }
+
+      // Запуск золотого фонарика желания в небо
+      function launchWishLantern(text) {
+        const startX = width * (0.38 + Math.random() * 0.24);
+        lanterns.push({
+          x: startX,
+          baseX: startX,
+          y: height + 30,
+          vy: 56 + Math.random() * 18,
+          swayPhase: Math.random() * Math.PI * 2,
+          text: text.length > 34 ? text.slice(0, 32) + '…' : text,
+          life: 0,
+          maxLife: 8.5,
+          burstDone: false
+        });
+      }
+
+      // Рисование аккуратной 4-лучевой звёздочки-блика
+      function drawFourPointStar(ctx, x, y, r, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = `rgba(${color}, ${alpha})`;
+        ctx.beginPath();
+        const inner = r * 0.26;
+        for (let i = 0; i < 8; i++) {
+          const rad = i % 2 === 0 ? r : inner;
+          const a = (Math.PI / 4) * i;
+          if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Главный цикл анимации
+      let lastTime = performance.now();
+
+      function animate(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        bCtx.clearRect(0, 0, width, height);
+        fCtx.clearRect(0, 0, width, height);
+
+        const timeSec = now * 0.001;
+
+        // 1. Задний план: мягкие золотистые огни боке
+        for (let i = 0; i < bokehOrbs.length; i++) {
+          const o = bokehOrbs[i];
+          if (!prefersReducedMotion) {
+            o.x += o.vx * dt;
+            o.y += o.vy * dt;
+            if (o.x < -o.r) o.x = width + o.r;
+            if (o.x > width + o.r) o.x = -o.r;
+            if (o.y < -o.r) o.y = height + o.r;
+            if (o.y > height + o.r) o.y = -o.r;
+          }
+          const pulse = 0.85 + 0.15 * Math.sin(timeSec * 0.7 + o.phase);
+          const px = o.x - pointer.nx * 14;
+          const py = o.y - pointer.ny * 10;
+          const grad = bCtx.createRadialGradient(px, py, 0, px, py, o.r * pulse);
+          grad.addColorStop(0, `rgba(${o.color}, ${o.alpha * pulse})`);
+          grad.addColorStop(0.55, `rgba(${o.color}, ${o.alpha * 0.4 * pulse})`);
+          grad.addColorStop(1, `rgba(${o.color}, 0)`);
+          bCtx.fillStyle = grad;
+          bCtx.beginPath();
+          bCtx.arc(px, py, o.r * pulse, 0, Math.PI * 2);
+          bCtx.fill();
+        }
+
+        // 2. Мерцающие звёздочки в глубине
+        for (let i = 0; i < twinkleStars.length; i++) {
+          const s = twinkleStars[i];
+          const tw = 0.18 + 0.52 * (0.5 + 0.5 * Math.sin(timeSec * s.speed + s.phase));
+          drawFourPointStar(bCtx, s.x, s.y, s.r * (0.8 + tw * 0.6), '246, 223, 171', tw);
+        }
+
+        // 3. Дальний слой снега
+        updateAndDrawSnow(bCtx, backSnow, dt, timeSec, 8);
+
+        // 4. Ближний слой снега (мягкий параллакс поверх открытки)
+        updateAndDrawSnow(fCtx, frontSnow, dt, timeSec, 22);
+
+        // 5. Фонарики желаний
+        for (let i = lanterns.length - 1; i >= 0; i--) {
+          const l = lanterns[i];
+          l.life += dt;
+          l.y -= l.vy * dt;
+          l.x = l.baseX + Math.sin(l.life * 1.4 + l.swayPhase) * 28;
+          const progress = l.life / l.maxLife;
+          const scale = Math.max(0.28, 1 - progress * 0.72);
+          const alpha = progress < 0.15 ? progress / 0.15 : Math.max(0, 1 - (progress - 0.62) / 0.38);
+
+          if (progress > 0.78 && !l.burstDone) {
+            l.burstDone = true;
+            launchFirework(l.x, l.y, 20, false);
+          }
+
+          if (l.life >= l.maxLife || l.y < -60) {
+            lanterns.splice(i, 1);
+            continue;
+          }
+
+          fCtx.save();
+          fCtx.translate(l.x, l.y);
+          fCtx.scale(scale, scale);
+
+          // Мягкий ореол фонарика
+          const glow = fCtx.createRadialGradient(0, 0, 2, 0, 0, 56);
+          glow.addColorStop(0, `rgba(255, 228, 158, ${0.55 * alpha})`);
+          glow.addColorStop(0.5, `rgba(232, 168, 78, ${0.22 * alpha})`);
+          glow.addColorStop(1, 'rgba(232, 168, 78, 0)');
+          fCtx.fillStyle = glow;
+          fCtx.beginPath();
+          fCtx.arc(0, 0, 56, 0, Math.PI * 2);
+          fCtx.fill();
+
+          // Бумажный корпус фонарика
+          const bodyGrad = fCtx.createLinearGradient(0, -18, 0, 16);
+          bodyGrad.addColorStop(0, `rgba(255, 244, 208, ${0.95 * alpha})`);
+          bodyGrad.addColorStop(0.65, `rgba(238, 186, 98, ${0.92 * alpha})`);
+          bodyGrad.addColorStop(1, `rgba(182, 92, 34, ${0.9 * alpha})`);
+          fCtx.fillStyle = bodyGrad;
+          fCtx.beginPath();
+          if (typeof fCtx.roundRect === 'function') {
+            fCtx.roundRect(-13, -18, 26, 32, [10, 10, 5, 5]);
+          } else {
+            fCtx.rect(-13, -18, 26, 32);
+          }
+          fCtx.fill();
+
+          // Пламя внизу
+          fCtx.fillStyle = `rgba(255, 255, 240, ${alpha})`;
+          fCtx.beginPath();
+          fCtx.arc(0, 11, 3.2, 0, Math.PI * 2);
+          fCtx.fill();
+
+          // Подпись желания мягким светом
+          if (l.text && progress < 0.72) {
+            fCtx.font = '500 12px Montserrat, sans-serif';
+            fCtx.textAlign = 'center';
+            fCtx.fillStyle = `rgba(253, 246, 236, ${0.86 * alpha})`;
+            fCtx.fillText(l.text, 0, 34);
+          }
+
+          fCtx.restore();
+        }
+
+        // 6. Активный бенгальский огонь
+        if (sparkler.active) {
+          const remaining = sparkler.endsAt - now;
+          if (remaining <= 0) {
+            stopSparkler();
+          } else {
+            // Плавное следование за пальцем/курсором или мягкое движение восьмёркой
+            const targetX = pointer.active
+              ? pointer.x
+              : width * 0.5 + Math.sin(timeSec * 1.4) * Math.min(180, width * 0.25);
+            const targetY = pointer.active
+              ? pointer.y
+              : height * 0.44 + Math.sin(timeSec * 2.8) * 52;
+
+            sparkler.x += (targetX - sparkler.x) * Math.min(1, dt * 18);
+            sparkler.y += (targetY - sparkler.y) * Math.min(1, dt * 18);
+
+            emitSparkler(sparkler.x, sparkler.y, dt);
+
+            // Рисуем стержень бенгальского огня и раскалённое ядро
+            fCtx.save();
+            fCtx.strokeStyle = 'rgba(218, 200, 178, 0.72)';
+            fCtx.lineWidth = 3;
+            fCtx.lineCap = 'round';
+            fCtx.beginPath();
+            fCtx.moveTo(sparkler.x, sparkler.y);
+            fCtx.lineTo(sparkler.x + 42, sparkler.y + 84);
+            fCtx.stroke();
+
+            const coreGlow = fCtx.createRadialGradient(
+              sparkler.x,
+              sparkler.y,
+              0,
+              sparkler.x,
+              sparkler.y,
+              46
+            );
+            coreGlow.addColorStop(0, 'rgba(255, 255, 245, 0.98)');
+            coreGlow.addColorStop(0.2, 'rgba(255, 232, 162, 0.7)');
+            coreGlow.addColorStop(1, 'rgba(232, 196, 124, 0)');
+            fCtx.fillStyle = coreGlow;
+            fCtx.beginPath();
+            fCtx.arc(sparkler.x, sparkler.y, 46, 0, Math.PI * 2);
+            fCtx.fill();
+            fCtx.restore();
+
+            const fuseFill = document.getElementById('sparklerFuseFill');
+            if (fuseFill) {
+              fuseFill.style.transform = `scaleX(${Math.max(0, remaining / sparkler.duration)})`;
+            }
+          }
+        }
+
+        // 7. Шлейф искорок и звёздочек за указателем
+        for (let i = trailSparks.length - 1; i >= 0; i--) {
+          const sp = trailSparks[i];
+          sp.life += dt;
+          if (sp.life >= sp.maxLife) {
+            trailSparks.splice(i, 1);
+            continue;
+          }
+          const t = sp.life / sp.maxLife;
+          const alpha = 1 - t;
+          const prevX = sp.x;
+          const prevY = sp.y;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          if (sp.gravity) {
+            sp.vy += sp.gravity * dt;
+            sp.vx *= 0.98;
+          }
+
+          if (sp.isLine) {
+            fCtx.strokeStyle = `rgba(${sp.color}, ${alpha * 0.92})`;
+            fCtx.lineWidth = Math.max(0.8, sp.size * (1 - t * 0.6));
+            fCtx.lineCap = 'round';
+            fCtx.beginPath();
+            fCtx.moveTo(prevX, prevY);
+            fCtx.lineTo(sp.x, sp.y);
+            fCtx.stroke();
+          } else if (sp.isStar) {
+            drawFourPointStar(fCtx, sp.x, sp.y, sp.size * (1.2 - t * 0.7), sp.color, alpha);
+          } else {
+            fCtx.fillStyle = `rgba(${sp.color}, ${alpha})`;
+            fCtx.beginPath();
+            fCtx.arc(sp.x, sp.y, sp.size * (1 - t * 0.55), 0, Math.PI * 2);
+            fCtx.fill();
+          }
+        }
+
+        // 8. Салют
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const fw = fireworks[i];
+          fw.life += dt;
+          if (fw.life >= fw.maxLife) {
+            fireworks.splice(i, 1);
+            continue;
+          }
+          const t = fw.life / fw.maxLife;
+          const alpha = 1 - Math.pow(t, 1.5);
+          fw.trail.push({ x: fw.x, y: fw.y });
+          if (fw.trail.length > 6) fw.trail.shift();
+
+          fw.x += fw.vx * dt;
+          fw.y += fw.vy * dt;
+          fw.vx *= 0.968;
+          fw.vy *= 0.968;
+          fw.vy += 95 * dt;
+
+          if (fw.trail.length > 1) {
+            fCtx.strokeStyle = `rgba(${fw.color}, ${alpha * 0.52})`;
+            fCtx.lineWidth = fw.size * 0.75;
+            fCtx.lineCap = 'round';
+            fCtx.beginPath();
+            fCtx.moveTo(fw.trail[0].x, fw.trail[0].y);
+            for (let k = 1; k < fw.trail.length; k++) {
+              fCtx.lineTo(fw.trail[k].x, fw.trail[k].y);
+            }
+            fCtx.stroke();
+          }
+
+          fCtx.fillStyle = `rgba(${fw.color}, ${alpha})`;
+          fCtx.beginPath();
+          fCtx.arc(fw.x, fw.y, fw.size * (1 - t * 0.45), 0, Math.PI * 2);
+          fCtx.fill();
+        }
+
+        // 9. Конфетти с имитацией 3D-переворота
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          c.life += dt;
+          if (c.life >= c.maxLife || c.y > height + 40) {
+            confetti.splice(i, 1);
+            continue;
+          }
+          const t = c.life / c.maxLife;
+          const alpha = t < 0.75 ? 1 : (1 - t) / 0.25;
+
+          c.vx *= 0.985;
+          c.vy = Math.min(210, c.vy + 310 * dt);
+          c.x += (c.vx + Math.sin(timeSec * 3 + c.flip) * 24) * dt;
+          c.y += c.vy * dt;
+          c.rot += c.vRot * dt;
+          c.flip += c.vFlip * dt;
+
+          fCtx.save();
+          fCtx.globalAlpha = Math.max(0, alpha);
+          fCtx.translate(c.x, c.y);
+          fCtx.rotate(c.rot);
+          fCtx.scale(Math.cos(c.flip), 1);
+          fCtx.fillStyle = c.color;
+          fCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          fCtx.restore();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      function updateAndDrawSnow(ctx, list, dt, timeSec, parallaxStrength) {
+        for (let i = 0; i < list.length; i++) {
+          const f = list[i];
+          if (!prefersReducedMotion) {
+            f.y += f.vy * dt;
+            if (f.y > height + 12) {
+              f.y = -12;
+              f.x = Math.random() * width;
+            }
+          }
+          const swayX = Math.sin(timeSec * f.swaySpeed + f.sway) * f.swayAmp;
+          const drawX = (f.x + swayX + pointer.nx * parallaxStrength + width) % width;
+
+          if (f.isGold) {
+            ctx.fillStyle = `rgba(246, 223, 171, ${f.alpha * 0.9})`;
+          } else {
+            ctx.fillStyle = `rgba(253, 246, 236, ${f.alpha})`;
+          }
+          ctx.beginPath();
+          ctx.arc(drawX, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      /* =====================================================================
+         5. УПРАВЛЕНИЕ БЕНГАЛЬСКИМ ОГНЁМ
+         ===================================================================== */
+      const sparklerBanner = document.getElementById('sparklerBanner');
+      const sparklerBtnLabel = document.getElementById('sparklerBtnLabel');
+
+      function startSparkler() {
+        sparkler.active = true;
+        sparkler.endsAt = performance.now() + sparkler.duration;
+        sparkler.x = pointer.active ? pointer.x : width * 0.5;
+        sparkler.y = pointer.active ? pointer.y : height * 0.45;
+        document.body.classList.add('sparkler-active');
+        sparklerBanner.classList.add('visible');
+        if (sparklerBtnLabel) sparklerBtnLabel.textContent = 'Погасить огонёк';
+        SoundEngine.unlock();
+        SoundEngine.playCardFlip();
+        SoundEngine.startCrackle();
+      }
+
+      function stopSparkler() {
+        sparkler.active = false;
+        document.body.classList.remove('sparkler-active');
+        sparklerBanner.classList.remove('visible');
+        if (sparklerBtnLabel) sparklerBtnLabel.textContent = 'Бенгальский огонь';
+        SoundEngine.stopCrackle();
+      }
+
+      /* =====================================================================
+         6. 3D-НАКЛОН КАРТОЧКИ (TILT-ПАРАЛЛАКС)
+         ===================================================================== */
+      const cardTilt = document.getElementById('cardTilt');
+      let tiltActive = true;
+
+      function applyCardTilt(clientX, clientY) {
+        if (!tiltActive || prefersReducedMotion) return;
+        const rect = cardTilt.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const rx = (clientX - rect.left) / rect.width;
+        const ry = (clientY - rect.top) / rect.height;
+        const clampedX = Math.max(-0.4, Math.min(1.4, rx));
+        const clampedY = Math.max(-0.4, Math.min(1.4, ry));
+
+        const rotateY = (clampedX - 0.5) * 11;
+        const rotateX = (0.5 - clampedY) * 10;
+
+        cardTilt.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        cardTilt.style.setProperty('--mx', `${(clampedX * 100).toFixed(1)}%`);
+        cardTilt.style.setProperty('--my', `${(clampedY * 100).toFixed(1)}%`);
+      }
+
+      function resetCardTilt() {
+        cardTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      }
+
+      // Слушатели мыши и касаний (и для шлейфа, и для 3D-наклона)
+      let lastTrailTime = 0;
+
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          pointer.active = true;
+          pointer.x = e.clientX;
+          pointer.y = e.clientY;
+          pointer.nx = (e.clientX / width - 0.5) * 2;
+          pointer.ny = (e.clientY / height - 0.5) * 2;
+
+          const now = performance.now();
+          if (now - lastTrailTime > 16) {
+            spawnTrailSpark(e.clientX, e.clientY, false);
+            lastTrailTime = now;
+          }
+
+          applyCardTilt(e.clientX, e.clientY);
+        },
+        { passive: true }
+      );
+
+      window.addEventListener(
+        'pointerdown',
+        (e) => {
+          pointer.active = true;
+          pointer.x = e.clientX;
+          pointer.y = e.clientY;
+          spawnTrailSpark(e.clientX, e.clientY, true);
+
+          // Лёгкий мини-салют при клике в свободное пространство
+          if (!e.target.closest('button, input, form, .stationery-card, .panel-card, .envelope-card')) {
+            launchFirework(e.clientX, e.clientY, 24, true);
+          }
+        },
+        { passive: true }
+      );
+
+      window.addEventListener('pointerleave', resetCardTilt, { passive: true });
+      window.addEventListener('resize', () => {
+        initAtmosphere();
+      });
+
+      /* =====================================================================
+         7. СЦЕНАРИЙ «СЮРПРИЗ ПО КЛИКУ»: ОТКРЫТИЕ ОТКРЫТКИ
+         ===================================================================== */
+      const coverView = document.getElementById('coverView');
+      const letterView = document.getElementById('letterView');
+      const flashOverlay = document.getElementById('flashOverlay');
+      const waxSealBtn = document.getElementById('waxSealBtn');
+      const openCardBtn = document.getElementById('openCardBtn');
+      const closeCardBtn = document.getElementById('closeCardBtn');
+      const topFireworkBtn = document.getElementById('topFireworkBtn');
+      let isOpened = false;
+
+      function openGreeting() {
+        if (isOpened) return;
+        isOpened = true;
+        tiltActive = false;
+        resetCardTilt();
+
+        SoundEngine.unlock();
+        SoundEngine.playOpeningMelody();
+
+        // Тёплая вспышка света
+        flashOverlay.classList.add('active');
+        setTimeout(() => flashOverlay.classList.remove('active'), 160);
+
+        // Большой салют и конфетти
+        grandSalute();
+
+        coverView.classList.add('leaving');
+        setTimeout(() => {
+          coverView.hidden = true;
+          letterView.hidden = false;
+          topFireworkBtn.hidden = false;
+          requestAnimationFrame(() => {
+            letterView.classList.add('visible');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }, 420);
+      }
+
+      function closeGreeting() {
+        if (!isOpened) return;
+        isOpened = false;
+        stopSparkler();
+        letterView.classList.remove('visible');
+        topFireworkBtn.hidden = true;
+
+        setTimeout(() => {
+          letterView.hidden = true;
+          coverView.hidden = false;
+          coverView.classList.remove('leaving');
+          tiltActive = true;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 320);
+      }
+
+      waxSealBtn.addEventListener('click', openGreeting);
+      openCardBtn.addEventListener('click', openGreeting);
+      closeCardBtn.addEventListener('click', closeGreeting);
+
+      /* =====================================================================
+         8. КНОПКА ЗВУКА, САЛЮТ И БЕНГАЛЬСКИЙ ОГОНЬ
+         ===================================================================== */
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const soundIconOn = document.getElementById('soundIconOn');
+      const soundIconOff = document.getElementById('soundIconOff');
+
+      function syncSoundIcons(isEnabled) {
+        soundToggleBtn.setAttribute('aria-pressed', String(isEnabled));
+        soundToggleBtn.setAttribute('aria-label', isEnabled ? 'Выключить звук' : 'Включить звук');
+        soundIconOn.hidden = !isEnabled;
+        soundIconOff.hidden = isEnabled;
+        soundIconOn.style.display = isEnabled ? 'block' : 'none';
+        soundIconOff.style.display = isEnabled ? 'none' : 'block';
+      }
+
+      syncSoundIcons(SoundEngine.isEnabled());
+
+      soundToggleBtn.addEventListener('click', () => {
+        const next = !SoundEngine.isEnabled();
+        SoundEngine.setEnabled(next);
+        syncSoundIcons(next);
+        if (next) {
+          SoundEngine.unlock();
+          SoundEngine.playCardFlip();
+        }
+      });
+
+      document.getElementById('saluteBtn').addEventListener('click', () => {
+        SoundEngine.unlock();
+        grandSalute();
+      });
+
+      topFireworkBtn.addEventListener('click', () => {
+        SoundEngine.unlock();
+        grandSalute();
+      });
+
+      document.getElementById('sparklerBtn').addEventListener('click', () => {
+        if (sparkler.active) {
+          stopSparkler();
+        } else {
+          startSparkler();
+        }
+      });
+
+      /* =====================================================================
+         9. СЛУЧАЙНЫЙ АЯТ-НАПУТСТВИЕ ИЗ КОРАНА (БЕЗ СЧЁТЧИКА)
+         ===================================================================== */
+      const predictionBtn = document.getElementById('predictionBtn');
+      const predictionTextEl = document.getElementById('predictionText');
+      const predictionSourceEl = document.getElementById('predictionSource');
+
+      let ayahPool = [];
+      let lastAyahText = '';
+
+      function refillAyahs() {
+        ayahPool = [...QURAN_AYAHS];
+        // Перемешивание Фишера–Йейтса
+        for (let i = ayahPool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [ayahPool[i], ayahPool[j]] = [ayahPool[j], ayahPool[i]];
+        }
+        // Не повторяем последний показанный подряд
+        if (ayahPool.length > 1 && ayahPool[0].text === lastAyahText) {
+          [ayahPool[0], ayahPool[1]] = [ayahPool[1], ayahPool[0]];
+        }
+      }
+
+      refillAyahs();
+
+      predictionBtn.addEventListener('click', (e) => {
+        if (ayahPool.length === 0) refillAyahs();
+        const nextAyah = ayahPool.shift();
+        lastAyahText = nextAyah.text;
+
+        SoundEngine.unlock();
+        SoundEngine.playCardFlip();
+
+        const rect = e.currentTarget.getBoundingClientRect();
+        launchFirework(rect.left + rect.width / 2, rect.top, 20, false);
+
+        predictionTextEl.classList.add('swapping');
+        predictionSourceEl.style.opacity = '0';
+        setTimeout(() => {
+          predictionTextEl.textContent = `«${nextAyah.text}»`;
+          predictionSourceEl.textContent = nextAyah.source;
+          predictionSourceEl.style.opacity = '1';
+          predictionBtn.textContent = 'Ещё один аят';
+          predictionTextEl.classList.remove('swapping');
+        }, 220);
+      });
+
+      /* =====================================================================
+         10. ОТПРАВКА ДУА / ПОЖЕЛАНИЯ АЛЛАХУ В НЕБО (ФОНАРИК)
+         ===================================================================== */
+      const wishForm = document.getElementById('wishForm');
+      const wishInput = document.getElementById('wishInput');
+      const wishFeedback = document.getElementById('wishFeedback');
+      let feedbackTimer = null;
+
+      wishForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = wishInput.value.trim();
+        const wishText = raw || 'Бараката, здоровья и мира всей нашей семье';
+
+        SoundEngine.unlock();
+        SoundEngine.playWishLaunch();
+        launchWishLantern(wishText);
+
+        wishInput.value = '';
+        wishFeedback.textContent =
+          'Пусть Всевышний примет ваше дуа и дарует благо в 2027 году!';
+        wishFeedback.classList.add('visible');
+
+        clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(() => {
+          wishFeedback.classList.remove('visible');
+        }, 4600);
+      });
+
+      /* =====================================================================
+         11. ЖИВОЙ СЧЁТЧИК ДО ИЛИ С НАЧАЛА 2027 ГОДА
+         ===================================================================== */
+      const countdownTitleEl = document.getElementById('countdownTitle');
+      const countdownSubtitleEl = document.getElementById('countdownSubtitle');
+      const cdDays = document.getElementById('cdDays');
+      const cdHours = document.getElementById('cdHours');
+      const cdMinutes = document.getElementById('cdMinutes');
+      const cdSeconds = document.getElementById('cdSeconds');
+      const cdUnitEls = document.querySelectorAll('.countdown-unit');
+      const target2027 = new Date(2027, 0, 1, 0, 0, 0).getTime();
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function pluralRu(n, one, few, many) {
+        const mod100 = n % 100;
+        const mod10 = n % 10;
+        if (mod100 >= 11 && mod100 <= 19) return many;
+        if (mod10 === 1) return one;
+        if (mod10 >= 2 && mod10 <= 4) return few;
+        return many;
+      }
+
+      function updateCountdown() {
+        const now = Date.now();
+        let diff = target2027 - now;
+
+        if (diff > 0) {
+          countdownTitleEl.textContent = 'До Нового 2027 года';
+          countdownSubtitleEl.textContent = 'Каждая секунда ближе к празднику';
+        } else {
+          diff = Math.abs(diff);
+          countdownTitleEl.textContent = 'Мы уже в 2027 году';
+          countdownSubtitleEl.textContent = 'Сколько светлого времени подарил новый год';
+        }
+
+        const totalSec = Math.floor(diff / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+
+        cdDays.textContent = pad2(days);
+        cdHours.textContent = pad2(hours);
+        cdMinutes.textContent = pad2(mins);
+        cdSeconds.textContent = pad2(secs);
+
+        if (cdUnitEls.length === 4) {
+          cdUnitEls[0].textContent = pluralRu(days, 'день', 'дня', 'дней');
+          cdUnitEls[1].textContent = pluralRu(hours, 'час', 'часа', 'часов');
+          cdUnitEls[2].textContent = pluralRu(mins, 'минута', 'минуты', 'минут');
+          cdUnitEls[3].textContent = pluralRu(secs, 'секунда', 'секунды', 'секунд');
+        }
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // Старт атмосферного холста
+      initAtmosphere();
+      requestAnimationFrame(animate);
+    </script>
+  </body>
+</html>
